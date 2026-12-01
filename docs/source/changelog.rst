@@ -12,9 +12,10 @@ Added
   sprint gait library (0.5 to 3.5 m/s) with the jog library's pivots.
 - Added ``G1-JogRunSprint-Unicycle-Backpack``, the same task on a G1 carrying the
   compute backpack.
-- Added ``G1-JogRun-Unicycle-Robust`` (0.5 to 2.5 m/s) and
-  ``G1-JogRunSprint-Unicycle-Robust`` (0.5 to 2.8 m/s): the jog library plus mj-nlp's
-  robust run and sprint gaits, solved against rough terrain, through the new
+- Added ``G1-JogRun-Unicycle-Robust-Backpack`` (0.5 to 2.5 m/s) and
+  ``G1-JogRunSprint-Unicycle-Robust-Backpack`` (0.5 to 2.8 m/s), on the backpack robot:
+  the jog library plus mj-nlp's robust run and sprint gaits, solved against rough
+  terrain, through the new
   ``run_fwd_robust``, ``sprint_fwd_robust``, ``jogrun_robust`` and
   ``jogrunsprint_robust`` library specs.
 - Added ``G1-Walk-Unicycle-Backpack`` and ``G1-WalkJog-Unicycle-Backpack``, the

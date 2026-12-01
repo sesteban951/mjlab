@@ -1,4 +1,4 @@
-"""Tests for the G1 jog + robust run (+ robust sprint) tasks and their libraries."""
+"""Tests for the G1 jog + robust run (+ robust sprint) backpack tasks and libraries."""
 
 import glob
 import re
@@ -6,6 +6,8 @@ import re
 import numpy as np
 import pytest
 
+import mjlab.tasks  # noqa: F401  Populate the task registry.
+from mjlab.asset_zoo.robots.unitree_g1 import g1_constants_backpack as bp
 from mjlab.tasks.gait_library.library import LIBRARY_SPECS
 from mjlab.tasks.jog_unicycle.mdp.commands import UnicycleMotionCommandCfg
 from mjlab.tasks.registry import load_env_cfg
@@ -23,12 +25,14 @@ def _vx(path: str) -> float:
 @pytest.mark.parametrize(
   "task, library, vx_max",
   [
-    ("G1-JogRun-Unicycle-Robust", "jogrun_robust", 2.5),
-    ("G1-JogRunSprint-Unicycle-Robust", "jogrunsprint_robust", 2.8),
+    ("G1-JogRun-Unicycle-Robust-Backpack", "jogrun_robust", 2.5),
+    ("G1-JogRunSprint-Unicycle-Robust-Backpack", "jogrunsprint_robust", 2.8),
   ],
 )
 def test_task_uses_robust_library(task, library, vx_max):
-  cmd = load_env_cfg(task).commands["motion"]
+  cfg = load_env_cfg(task)
+  assert cfg.scene.entities["robot"].spec_fn is bp.get_backpack_spec
+  cmd = cfg.commands["motion"]
   assert isinstance(cmd, UnicycleMotionCommandCfg)
   assert cmd.motion_dir == str(LIBRARY_SPECS[library].tracking_dir)
   assert cmd.vx_fwd_range == (0.5, vx_max)
