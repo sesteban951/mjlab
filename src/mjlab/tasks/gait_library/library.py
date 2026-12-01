@@ -43,6 +43,9 @@ PERIODIC_GAIT_ROOT = WALK_GAIT_ROOT
 # Standing idle for the jog library. The jog stop is the same static stand the walk library uses;
 # replace this csv if the jog task should rest in a different (e.g. ready-stance) pose.
 JOG_IDLE_CSV = _LIB_DIR / "jog_unicycle_library" / "qpos_idle.csv"
+# Robust run and sprint grids: the same families, each stride solved against rough terrain
+# (CVaR over sphere tiles), written by mj-nlp's g1_mimic_periodic_cvar_nabla library driver.
+ROBUST_GAIT_ROOT = _MJNLP_ROOT / "examples" / "g1_mimic_periodic_cvar_nabla" / "library"
 # The jog library's own phase reference (straight, mid-speed); run and sprint align to it.
 JOG_PHASE_REF = _LIB_DIR / "jog_unicycle_tracking" / "jog_fwd_vx+1000_vy+000_wz+000.npz"
 # The unicycle WALK keeps its own copy of the same standing pose, so its staging folder is
@@ -280,6 +283,24 @@ LIBRARY_SPECS: dict[str, LibrarySpec] = {
     gait_root=PERIODIC_GAIT_ROOT,
     input_fps=100.0,
   ),
+  # The robust run (vx 1.5-2.5) and sprint (2.5-2.8) grids, built like the two above:
+  # same strides, aligned to the jog's reference clip. Build after jog_unicycle.
+  "run_fwd_robust": LibrarySpec(
+    name="run_fwd_robust",
+    sources=(Source("run_fwd", keep={"vy": 0.0}),),
+    idle=False,
+    phase_ref=JOG_PHASE_REF,
+    gait_root=ROBUST_GAIT_ROOT,
+    input_fps=100.0,
+  ),
+  "sprint_fwd_robust": LibrarySpec(
+    name="sprint_fwd_robust",
+    sources=(Source("sprint_fwd", keep={"vy": 0.0}),),
+    idle=False,
+    phase_ref=JOG_PHASE_REF,
+    gait_root=ROBUST_GAIT_ROOT,
+    input_fps=100.0,
+  ),
   # UNICYCLE WALKING: the jog spec's shape on the 1.4 s walk grids (100 Hz, no decimation),
   # phase-aligned to the jog's reference clip so walk<->jog switches keep the foot order.
   "walk_unicycle": LibrarySpec(
@@ -353,6 +374,39 @@ LIBRARY_SPECS: dict[str, LibrarySpec] = {
       ),
       MergeSource(spec="run_fwd", fwd_vx=(1.5, 2.5)),
       MergeSource(spec="sprint_fwd", fwd_vx=(2.5, 3.60)),
+    ),
+    ragged=True,
+  ),
+  # JOG + ROBUST RUN: the jog part of "jogrunsprint", then the robust run up to its top
+  # node (2.5 m/s, kept: no sprint above it).
+  "jogrun_robust": LibrarySpec(
+    name="jogrun_robust",
+    merges=(
+      MergeSource(
+        spec="jog_unicycle",
+        fwd_vx=(0.45, 1.5),
+        bck_vx=(-1.10, -0.45),
+        pivot_wz=(0.0, 2.10),
+        idle=True,
+      ),
+      MergeSource(spec="run_fwd_robust", fwd_vx=(1.5, 2.55)),
+    ),
+    ragged=True,
+  ),
+  # JOG + ROBUST RUN + ROBUST SPRINT: "jogrun_robust" with the 2.5 m/s column handed to the
+  # robust sprint (half-open bands, as in "jogrunsprint"), which runs to 2.8 m/s.
+  "jogrunsprint_robust": LibrarySpec(
+    name="jogrunsprint_robust",
+    merges=(
+      MergeSource(
+        spec="jog_unicycle",
+        fwd_vx=(0.45, 1.5),
+        bck_vx=(-1.10, -0.45),
+        pivot_wz=(0.0, 2.10),
+        idle=True,
+      ),
+      MergeSource(spec="run_fwd_robust", fwd_vx=(1.5, 2.5)),
+      MergeSource(spec="sprint_fwd_robust", fwd_vx=(2.5, 2.85)),
     ),
     ragged=True,
   ),
