@@ -2,8 +2,8 @@
 
 ``G1-JogRunSprint-Unicycle-Backpack`` on robust grids.
 
-The run and sprint clips come from mj-nlp's robust libraries
-(``examples/g1_mimic_periodic_cvar_nabla/library``): the same periodic strides, each solved
+The run and sprint clips come from the robust families of the g1-gait-library repo
+(``run_fwd_robust``, ``sprint_fwd_robust``): the same periodic strides, each solved
 against rough terrain, so the legs lift higher. The jog part (forward arcs below 1.5 m/s,
 backward arcs, pivots, idle) is the regular jog library. Forward vx stops where the robust
 grids stop: 2.5 m/s for jog + run, 2.8 m/s with the sprint. The robot carries the compute

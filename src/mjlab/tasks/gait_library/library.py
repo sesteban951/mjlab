@@ -43,9 +43,9 @@ PERIODIC_GAIT_ROOT = WALK_GAIT_ROOT
 # Standing idle for the jog library. The jog stop is the same static stand the walk library uses;
 # replace this csv if the jog task should rest in a different (e.g. ready-stance) pose.
 JOG_IDLE_CSV = _LIB_DIR / "jog_unicycle_library" / "qpos_idle.csv"
-# Robust run and sprint grids: the same families, each stride solved against rough terrain
-# (CVaR over sphere tiles), written by mj-nlp's g1_mimic_periodic_cvar_nabla library driver.
-ROBUST_GAIT_ROOT = _MJNLP_ROOT / "examples" / "g1_mimic_periodic_cvar_nabla" / "library"
+# Robust run and sprint grids (each stride solved against rough terrain, CVaR over sphere
+# tiles), as families run_fwd_robust / sprint_fwd_robust of the sibling g1-gait-library repo.
+ROBUST_GAIT_ROOT = _MJLAB_ROOT.parent / "g1-gait-library"
 # The jog library's own phase reference (straight, mid-speed); run and sprint align to it.
 JOG_PHASE_REF = _LIB_DIR / "jog_unicycle_tracking" / "jog_fwd_vx+1000_vy+000_wz+000.npz"
 # The unicycle WALK keeps its own copy of the same standing pose, so its staging folder is
@@ -287,7 +287,7 @@ LIBRARY_SPECS: dict[str, LibrarySpec] = {
   # same strides, aligned to the jog's reference clip. Build after jog_unicycle.
   "run_fwd_robust": LibrarySpec(
     name="run_fwd_robust",
-    sources=(Source("run_fwd", keep={"vy": 0.0}),),
+    sources=(Source("run_fwd_robust", keep={"vy": 0.0}),),
     idle=False,
     phase_ref=JOG_PHASE_REF,
     gait_root=ROBUST_GAIT_ROOT,
@@ -295,7 +295,7 @@ LIBRARY_SPECS: dict[str, LibrarySpec] = {
   ),
   "sprint_fwd_robust": LibrarySpec(
     name="sprint_fwd_robust",
-    sources=(Source("sprint_fwd", keep={"vy": 0.0}),),
+    sources=(Source("sprint_fwd_robust", keep={"vy": 0.0}),),
     idle=False,
     phase_ref=JOG_PHASE_REF,
     gait_root=ROBUST_GAIT_ROOT,
