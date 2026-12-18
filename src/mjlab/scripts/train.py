@@ -21,6 +21,10 @@ from mjlab.utils.torch import configure_torch_backends
 from mjlab.utils.wandb import add_wandb_tags
 from mjlab.utils.wrappers import VideoRecorder
 
+# Every task trains with this many parallel envs unless --env.scene.num-envs says otherwise.
+# The task configs themselves keep num_envs=1, which is what play and the tests build.
+DEFAULT_NUM_ENVS = 4096
+
 
 @dataclass(frozen=True)
 class TrainConfig:
@@ -46,6 +50,7 @@ class TrainConfig:
   @staticmethod
   def from_task(task_id: str) -> "TrainConfig":
     env_cfg = load_env_cfg(task_id)
+    env_cfg.scene.num_envs = DEFAULT_NUM_ENVS
     agent_cfg = load_rl_cfg(task_id)
     return TrainConfig(env=env_cfg, agent=agent_cfg)
 
