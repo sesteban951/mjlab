@@ -43,8 +43,9 @@ PERIODIC_GAIT_ROOT = WALK_GAIT_ROOT
 # Standing idle for the jog library. The jog stop is the same static stand the walk library uses;
 # replace this csv if the jog task should rest in a different (e.g. ready-stance) pose.
 JOG_IDLE_CSV = _LIB_DIR / "jog_unicycle_library" / "qpos_idle.csv"
-# Robust run and sprint grids (each stride solved against rough terrain, CVaR over sphere
-# tiles), as families run_fwd_robust / sprint_fwd_robust of the sibling g1-gait-library repo.
+# Robust walk, run and sprint grids (each stride solved against rough terrain, CVaR over
+# sphere tiles), as families walk_fwd_robust / run_fwd_robust / sprint_fwd_robust of the
+# sibling g1-gait-library repo.
 ROBUST_GAIT_ROOT = _MJLAB_ROOT.parent / "g1-gait-library"
 # The jog library's own phase reference (straight, mid-speed); run and sprint align to it.
 JOG_PHASE_REF = _LIB_DIR / "jog_unicycle_tracking" / "jog_fwd_vx+1000_vy+000_wz+000.npz"
@@ -316,6 +317,31 @@ LIBRARY_SPECS: dict[str, LibrarySpec] = {
     idle_csv=WALK_UNICYCLE_IDLE_CSV,
     input_fps=100.0,
     idle_name="walk_idle.npz",
+  ),
+  # The robust forward walk grid (vx 0.5-0.8, wz +-0.5), built like walk_fwd inside
+  # "walk_unicycle": same 1.4 s stride, aligned to the jog's reference clip.
+  "walk_fwd_robust": LibrarySpec(
+    name="walk_fwd_robust",
+    sources=(Source("walk_fwd_robust", keep={"vy": 0.0}),),
+    idle=False,
+    phase_ref=JOG_PHASE_REF,
+    gait_root=ROBUST_GAIT_ROOT,
+    input_fps=100.0,
+  ),
+  # ROBUST UNICYCLE WALKING: "walk_unicycle" with its forward arcs replaced by the robust
+  # walk, which stops at 0.8 m/s. Backward arcs, pivots and idle are the regular walk's;
+  # one 1.4 s stride throughout, so not ragged. Build after walk_unicycle, walk_fwd_robust.
+  "walk_unicycle_robust": LibrarySpec(
+    name="walk_unicycle_robust",
+    merges=(
+      MergeSource(
+        spec="walk_unicycle",
+        bck_vx=(-0.85, -0.45),
+        pivot_wz=(0.0, 1.55),
+        idle=True,
+      ),
+      MergeSource(spec="walk_fwd_robust", fwd_vx=(0.45, 0.85)),
+    ),
   ),
   # WALK + JOG, TWO STRIDES IN ONE LIBRARY. The walk (T = 1.4 s, 70 frames) and jog (T =
   # 0.86 s, 43 frames) unicycle grids overlap on 121 grid nodes (+ the idle), so a

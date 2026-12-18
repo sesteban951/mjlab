@@ -18,6 +18,10 @@ Added
   against rough terrain, through the new
   ``run_fwd_robust``, ``sprint_fwd_robust``, ``jogrun_robust`` and
   ``jogrunsprint_robust`` library specs.
+- Added ``G1-Walk-Unicycle-Robust-Backpack`` (forward 0.5 to 0.8 m/s), on the backpack
+  robot: the walk library's backward arcs, pivots and idle plus the robust forward walk
+  of g1-gait-library, solved against rough terrain, through the new ``walk_fwd_robust``
+  and ``walk_unicycle_robust`` library specs.
 - Added ``G1-Walk-Unicycle-Backpack`` and ``G1-WalkJog-Unicycle-Backpack``, the
   walk and walk + jog unicycle tasks on a G1 carrying the compute backpack.
 - Added ``run_fwd`` and ``sprint_fwd`` gait libraries and the ``phase_ref`` option
@@ -61,6 +65,8 @@ Added
 Changed
 ^^^^^^^
 
+- ``uv run train`` now defaults every task to 4096 parallel envs; ``--env.scene.num-envs``
+  still overrides it. Task configs keep ``num_envs=1``, so ``play`` is unchanged.
 - Removed the ``G1-Crawling-Fwd``, ``G1-Crawling-Fwd-Blending``,
   ``G1-Walk-Unicycle-SwingFoot`` and ``G1-Walk-Unicycle-History`` tasks.
 - The gait-library machinery moved out of the crawling packages into the
